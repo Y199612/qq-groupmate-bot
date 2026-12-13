@@ -1,0 +1,50 @@
+# Human-like QQ group bot deployment: NapCat (QQ protocol endpoint) + AstrBot (the brain)
+# Before use, copy .env.example to .env and fill in the variables. Never commit a real .env.
+services:
+  napcat:
+    # Official NapCat image; if unavailable, a community-maintained mirror image can be used (vet the source yourself)
+    image: ${NAPCAT_IMAGE:-mlikiowa/napcat-docker:latest}
+    container_name: napcat
+    restart: unless-stopped
+    # NapCat needs an interactive terminal or it may exit silently (see docs/troubleshooting.md)
+    stdin_open: true
+    tty: true
+    # Fixed MAC so the device fingerprint does not change on every restart and trigger QQ risk control
+    mac_address: ${NAPCAT_MAC:-02:42:ac:11:00:02}
+    environment:
+      - NAPCAT_UID=0
+      - NAPCAT_GID=0
+      # Spare QQ account (the bot account)
+      - ACCOUNT=${BOT_QQ}
+      # WebUI login token; set your own random string
+      - WEBUI_TOKEN=${NAPCAT_WEBUI_TOKEN}
+    ports:
+      # WebUI binds to localhost only; use an SSH tunnel for remote access, never expose it publicly
+      - "127.0.0.1:${NAPCAT_WEBUI_PORT:-6099}:6099"
+    volumes:
+      - ./napcat/config:/app/napcat/config
+      - ./napcat/qq:/app/.config/QQ
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
+  astrbot:
+    image: ${ASTRBOT_IMAGE:-soulter/astrbot:latest}
+    container_name: astrbot
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      # WebUI binds to localhost only; the OneBot ws port is for NapCat and not exposed externally
+      - "127.0.0.1:${ASTRBOT_WEBUI_PORT:-6185}:6185"
+      - "127.0.0.1:6199:6199"
+    volumes:
+      - ./astrbot/data:/AstrBot/data
+      - /etc/localtime:/etc/localtime:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G

@@ -1,5 +1,7 @@
 # qq-groupmate-bot
 
+**Status: v0.1.0, newly published (December 2026).** This is a sanitized copy of a configuration that runs a real QQ group bot in production; it is early, small, and has no user base to speak of yet. Contributions and deployment reports are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Security notes are in [SECURITY.md](SECURITY.md).
+
 A one-click deployment package for a human-like QQ group bot: drop an AI into a QQ group and let it chat like a real group member — it joins conversations without being @-mentioned, breaks awkward silences with new topics, gives regulars fixed nicknames and brings up old stories, occasionally sends voice messages, steals stickers from group members to fight back with them, and can generate and understand images.
 
 ## What this is, and what it is not
